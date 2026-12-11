@@ -1,0 +1,55 @@
+digraph flow {
+  graph [rankdir="TB", bgcolor="white", fontname="Arial", fontsize="13", fontcolor="#0F172A", pad="0.35", nodesep="0.55", ranksep="0.32", newrank="true", compound="true", splines="polyline", labelloc="t", label=<<FONT POINT-SIZE="17"><B>Threat Detection Algorithm — flowchart</B></FONT><BR/> >];
+  node [fontname="Arial", fontsize="11", fontcolor="#0F172A", shape="box", style="rounded,filled", fillcolor="#EFF6FF", color="#3B82F6", penwidth="1.3", margin="0.16,0.08"];
+  edge [fontname="Arial", fontsize="9.5", fontcolor="#334155", color="#334155", penwidth="1.15", arrowsize="0.75"];
+  node [fontsize="10.5"];
+  edge [fontsize="9.5"];
+  start [label="Start: a NetworkEvent arrives\n(header metadata, event time t, mode)", shape="box", style="rounded,filled", fillcolor="#0B1222", fontcolor="white", color="#0B1222", margin="0.25,0.08", group="main"];
+  loop [label="Take the next enabled rule\nof modules A–F", group="main"];
+  rel [label="Event relevant\nto this rule?", shape="diamond", style="filled", fillcolor="#FFFBEB", color="#D97706", margin="0.03,0.02", fontsize="10", group="main"];
+  win [label="Update the rule's sliding window for its key\n(e.g. source → destination): add (t, item),\nremove entries older than t − window_seconds", group="main"];
+  thr [label="Threshold reached\n(+ rule-specific\nconditions)?", shape="diamond", style="filled", fillcolor="#FFFBEB", color="#D97706", margin="0.03,0.02", fontsize="10", group="main"];
+  hold [label="Hold period over\nor observed ≥ 2 ×\nlast report?", shape="diamond", style="filled", fillcolor="#FFFBEB", color="#D97706", margin="0.03,0.02", fontsize="10", group="main"];
+  find [label="mark(rule, key, t, observed)\ncreate a Finding with evidence", fillcolor="#FEF2F2", color="#DC2626", group="main"];
+  jn [label="", shape="point", width="0.06", color="#334155"];
+  more [label="More\nrules?", shape="diamond", style="filled", fillcolor="#FFFBEB", color="#D97706", margin="0.03,0.02", fontsize="10", group="main"];
+  dedup [label="Unresolved alert with\nthe same de-dup key\nwithin 60 s?", shape="diamond", style="filled", fillcolor="#FFFBEB", color="#D97706", margin="0.03,0.02", fontsize="10", group="main"];
+  agg [label="Aggregate into that alert:\noccurrences + 1,\nobserved = max(old, new)", fillcolor="#FEF2F2", color="#DC2626"];
+  score [label="Risk score = base + intensity (+10 per doubling of the threshold, max 30)\n+ 10 if the source is external + 5 if the target is a server/router/gateway\n+ 5 if repeated ≥ 3 times; capped to 0–100", fillcolor="#FEF2F2", color="#DC2626", group="main"];
+  sev [label="Severity:  0–39 LOW  ·  40–59 MEDIUM  ·  60–79 HIGH  ·  80–100 CRITICAL", fillcolor="#FEF2F2", color="#DC2626", group="main"];
+  new [label="New\nalert?", shape="diamond", style="filled", fillcolor="#FFFBEB", color="#D97706", margin="0.03,0.02", fontsize="10", group="main"];
+  ins [label="INSERT threat_alerts\nstatus OPEN, evidence,\nbreakdown, actions"];
+  upd [label="UPDATE threat_alerts\n(score / severity\nonly increase)"];
+  push [label="Broadcast 'alert' / 'alert_update' (WebSocket)\nre-colour node and link in the 3D view", shape="parallelogram", style="filled", fillcolor="#ECFEFF", color="#0891B2", margin="0.02,0.04", group="main"];
+  end [label="End", shape="box", style="rounded,filled", fillcolor="#0B1222", fontcolor="white", color="#0B1222", margin="0.25,0.08", group="main"];
+  note [label="Rule-specific conditions, e.g.\n• SYN flood: ≥ 70 % incomplete handshakes\n• DNS long name: no window, 30 s hold\n• Large transfer: reported once per flow", shape="note", style="filled", fillcolor="#F8FAFC", color="#94A3B8", fontsize="9.5"];
+  start -> loop [weight="10"];
+  loop -> rel [weight="10"];
+  rel -> win [weight="10", xlabel="yes", fontcolor="#16A34A"];
+  win -> thr [weight="10"];
+  thr -> hold [weight="10", xlabel="yes", fontcolor="#16A34A"];
+  hold -> find [weight="10", xlabel="yes", fontcolor="#16A34A"];
+  find -> more [weight="10"];
+  rel:e -> jn [arrowhead="none", xlabel="no", fontcolor="#DC2626", constraint="false"];
+  thr:e -> jn [arrowhead="none", xlabel="no", fontcolor="#DC2626", constraint="false"];
+  hold:e -> jn [arrowhead="none", xlabel="no (suppressed)", fontcolor="#DC2626", constraint="false"];
+  jn -> more:e [constraint="false"];
+  more:w -> loop:w [xlabel="yes", fontcolor="#16A34A", constraint="false"];
+  more -> dedup [weight="10", xlabel="no: findings to the alert manager", fontcolor="#DC2626"];
+  dedup -> agg [xlabel="yes", fontcolor="#16A34A"];
+  dedup -> score [weight="10", xlabel="no", fontcolor="#DC2626"];
+  agg -> score;
+  score -> sev [weight="10"];
+  sev -> new [weight="10"];
+  new -> ins [xlabel="yes", fontcolor="#16A34A"];
+  new -> upd [xlabel="no", fontcolor="#DC2626"];
+  ins -> push;
+  upd -> push;
+  push -> end [weight="10"];
+  note -> thr [style="dashed", arrowhead="none", color="#94A3B8"];
+  { rank=same; thr; note; }
+  { rank=same; find; jn; }
+  { rank=same; dedup; agg; }
+  { rank=same; ins; upd; }
+  find -> jn [style="invis"];
+}

@@ -1,0 +1,43 @@
+# NetSentinel Pro — Docker Compose (optional; the primary target is the native Windows setup)
+#
+#   docker compose up --build
+#   open http://127.0.0.1:8000
+#
+# The port is published on 127.0.0.1 only, so the dashboard is not reachable
+# from other computers.
+
+services:
+  netsentinel:
+    build: .
+    image: netsentinel-pro:2.0.0
+    container_name: netsentinel-pro
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - netsentinel-data:/data
+    environment:
+      - NETSENTINEL_OPERATOR=Operator
+      - NETSENTINEL_LOG_LEVEL=INFO
+    restart: unless-stopped
+
+  # Optional (Linux hosts only): live passive capture of the HOST's interfaces.
+  # Requires host networking and the NET_RAW/NET_ADMIN capabilities; start with
+  #   docker compose --profile live up --build
+  # and open http://127.0.0.1:8000 . Only monitor networks you are authorised to monitor.
+  netsentinel-live:
+    profiles: ["live"]
+    build: .
+    image: netsentinel-pro:2.0.0
+    container_name: netsentinel-pro-live
+    network_mode: host
+    user: root
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    environment:
+      - NETSENTINEL_HOST=127.0.0.1
+    volumes:
+      - netsentinel-data:/data
+
+volumes:
+  netsentinel-data:

@@ -1,0 +1,717 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   NetSentinel Pro — design tokens
+   Default theme "navy"; the original NetSentinel terminal look lives on as
+   the optional "classic" theme (Settings → Appearance).
+   ───────────────────────────────────────────────────────────────────────────── */
+:root,
+:root[data-theme='navy'] {
+  color-scheme: dark;
+  --ns-bg-app: #070b14;
+  --ns-bg-panel: #0b1222;
+  --ns-bg-card: #0f1729;
+  --ns-bg-elevated: #151f36;
+  --ns-bg-hover: #18233d;
+  --ns-border: #1e2a44;
+  --ns-border-strong: #2a3a5c;
+  --ns-text: #e6edf7;
+  --ns-text-2: #9aa8c0;
+  --ns-text-3: #64748b;
+  --ns-accent: #3b82f6;
+  --ns-accent-2: #22d3ee;
+  --ns-ok: #22c55e;
+  --ns-warn: #eab308;
+  --ns-high: #f97316;
+  --ns-crit: #ef4444;
+  --ns-neutral: #64748b;
+  --ns-sev-low: #94a3b8;
+  --ns-sim: #a78bfa;
+  --ns-scene-bg: #070b14;
+  --ns-radius: 12px;
+  --ns-radius-sm: 8px;
+  --ns-shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 10px 30px -18px rgba(0, 0, 0, 0.85);
+  --ns-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ns-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --ns-sidebar-w: 232px;
+  --ns-sidebar-w-collapsed: 64px;
+  --ns-topbar-h: 56px;
+}
+
+:root[data-theme='classic'] {
+  --ns-bg-app: #0a0e0f;
+  --ns-bg-panel: #0e1315;
+  --ns-bg-card: #12171a;
+  --ns-bg-elevated: #1a2024;
+  --ns-bg-hover: #222a2f;
+  --ns-border: #1e2529;
+  --ns-border-strong: #2a3338;
+  --ns-text: #e0e6e3;
+  --ns-text-2: #9faca5;
+  --ns-text-3: #6b7c75;
+  --ns-accent: #39ff88;
+  --ns-accent-2: #39ff88;
+  --ns-ok: #39ff88;
+  --ns-warn: #d9a441;
+  --ns-high: #ff8a3d;
+  --ns-crit: #ff3b30;
+  --ns-neutral: #6b7c75;
+  --ns-sev-low: #9faca5;
+  --ns-sim: #5ee7ff;
+  --ns-scene-bg: #0a0e0f;
+  --ns-radius: 4px;
+  --ns-radius-sm: 3px;
+  --ns-shadow: none;
+  --ns-font-sans: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+
+@theme inline {
+  --color-app: var(--ns-bg-app);
+  --color-panel: var(--ns-bg-panel);
+  --color-card: var(--ns-bg-card);
+  --color-elevated: var(--ns-bg-elevated);
+  --color-hover: var(--ns-bg-hover);
+  --color-line: var(--ns-border);
+  --color-line-strong: var(--ns-border-strong);
+  --color-fg: var(--ns-text);
+  --color-fg-2: var(--ns-text-2);
+  --color-fg-3: var(--ns-text-3);
+  --color-accent: var(--ns-accent);
+  --color-accent-2: var(--ns-accent-2);
+  --color-ok: var(--ns-ok);
+  --color-warn: var(--ns-warn);
+  --color-high: var(--ns-high);
+  --color-crit: var(--ns-crit);
+  --color-neutral: var(--ns-neutral);
+  --color-sev-low: var(--ns-sev-low);
+  --color-sim: var(--ns-sim);
+  --font-sans: var(--ns-font-sans);
+  --font-mono: var(--ns-font-mono);
+  --radius-card: var(--ns-radius);
+}
+
+/* ── Base ───────────────────────────────────────────────────────────────────── */
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ns-bg-app);
+    color: var(--ns-text);
+    font-family: var(--ns-font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--ns-accent) 35%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ns-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ns-border-strong) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--ns-border-strong);
+    border-radius: 8px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  input[type='date']::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+  }
+}
+
+/* ── Components ─────────────────────────────────────────────────────────────── */
+@layer components {
+  .mono {
+    font-family: var(--ns-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card {
+    background: var(--ns-bg-card);
+    border: 1px solid var(--ns-border);
+    border-radius: var(--ns-radius);
+    box-shadow: var(--ns-shadow);
+    min-width: 0;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--ns-border);
+    min-height: 48px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ns-text);
+    letter-spacing: 0.01em;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--ns-text-3);
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ns-text-3);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--ns-radius-sm);
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+  }
+
+  .btn-primary {
+    background: var(--ns-accent);
+    color: #fff;
+  }
+
+  :root[data-theme='classic'] .btn-primary {
+    color: #06210f;
+  }
+
+  .btn-primary:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ns-accent) 85%, white);
+  }
+
+  .btn-secondary {
+    background: var(--ns-bg-elevated);
+    border-color: var(--ns-border-strong);
+    color: var(--ns-text);
+  }
+
+  .btn-secondary:not(:disabled):hover {
+    background: var(--ns-bg-hover);
+    border-color: color-mix(in oklab, var(--ns-border-strong) 60%, var(--ns-text-3));
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ns-text-2);
+  }
+
+  .btn-ghost:not(:disabled):hover {
+    background: var(--ns-bg-hover);
+    color: var(--ns-text);
+  }
+
+  .btn-danger {
+    background: var(--ns-crit);
+    color: #fff;
+  }
+
+  .btn-danger:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ns-crit) 85%, white);
+  }
+
+  .btn-danger-outline {
+    background: color-mix(in oklab, var(--ns-crit) 10%, transparent);
+    border-color: color-mix(in oklab, var(--ns-crit) 45%, transparent);
+    color: color-mix(in oklab, var(--ns-crit) 80%, white);
+  }
+
+  .btn-danger-outline:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ns-crit) 18%, transparent);
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .btn-lg {
+    height: 40px;
+    padding: 0 18px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .btn-icon {
+    width: 32px;
+    padding: 0;
+  }
+
+  .btn-icon.btn-sm {
+    width: 28px;
+  }
+
+  /* Form controls */
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    background: var(--ns-bg-panel);
+    border: 1px solid var(--ns-border-strong);
+    border-radius: var(--ns-radius-sm);
+    color: var(--ns-text);
+    font-size: 13px;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .input,
+  .select {
+    height: 32px;
+    padding: 0 10px;
+  }
+
+  .select {
+    appearance: none;
+    padding-right: 28px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239AA8C0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 9px center;
+  }
+
+  .select option {
+    background: var(--ns-bg-card);
+    color: var(--ns-text);
+  }
+
+  .textarea {
+    padding: 8px 10px;
+    resize: vertical;
+    min-height: 72px;
+    line-height: 1.5;
+  }
+
+  .input::placeholder,
+  .textarea::placeholder {
+    color: var(--ns-text-3);
+  }
+
+  .input:focus,
+  .select:focus,
+  .textarea:focus {
+    outline: none;
+    border-color: var(--ns-accent);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--ns-accent) 25%, transparent);
+  }
+
+  .input[aria-invalid='true'],
+  .select[aria-invalid='true'],
+  .textarea[aria-invalid='true'] {
+    border-color: var(--ns-crit);
+  }
+
+  .input:disabled,
+  .select:disabled,
+  .textarea:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ns-text-2);
+    margin-bottom: 6px;
+  }
+
+  .help {
+    font-size: 12px;
+    color: var(--ns-text-3);
+    margin-top: 4px;
+  }
+
+  .field-error {
+    font-size: 12px;
+    color: color-mix(in oklab, var(--ns-crit) 80%, white);
+    margin-top: 4px;
+  }
+
+  .checkbox {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border: 1px solid var(--ns-border-strong);
+    border-radius: 4px;
+    background: var(--ns-bg-panel);
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+
+  .checkbox:checked {
+    background: var(--ns-accent);
+    border-color: var(--ns-accent);
+  }
+
+  .checkbox:checked::after {
+    content: '';
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  .checkbox[aria-invalid='true'] {
+    border-color: var(--ns-crit);
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 1px solid var(--badge-border, var(--ns-border-strong));
+    background: var(--badge-bg, var(--ns-bg-elevated));
+    color: var(--badge-fg, var(--ns-text-2));
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  .badge-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    flex: none;
+  }
+
+  /* Tables */
+  .table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+  }
+
+  .table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ns-bg-card);
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ns-text-3);
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--ns-border);
+    white-space: nowrap;
+  }
+
+  .table tbody td {
+    padding: 9px 12px;
+    border-bottom: 1px solid color-mix(in oklab, var(--ns-border) 70%, transparent);
+    color: var(--ns-text);
+    vertical-align: middle;
+  }
+
+  .table tbody tr {
+    transition: background-color 120ms ease;
+  }
+
+  .table tbody tr.row-click {
+    cursor: pointer;
+  }
+
+  .table tbody tr.row-click:hover,
+  .table tbody tr.row-click:focus-visible {
+    background: var(--ns-bg-hover);
+    outline: none;
+  }
+
+  .table tbody tr.row-selected {
+    background: color-mix(in oklab, var(--ns-accent) 10%, transparent);
+  }
+
+  .table.table-compact thead th,
+  .table.table-compact tbody td {
+    padding: 6px 10px;
+  }
+
+  /* Skeleton loaders */
+  .skeleton {
+    background: linear-gradient(90deg, var(--ns-bg-elevated) 0%, var(--ns-bg-hover) 50%, var(--ns-bg-elevated) 100%);
+    background-size: 200% 100%;
+    animation: ns-shimmer 1.4s ease-in-out infinite;
+    border-radius: 6px;
+  }
+
+  /* Tooltip via data-tooltip attribute */
+  [data-tooltip] {
+    position: relative;
+  }
+
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 6px);
+    z-index: 50;
+    width: max-content;
+    max-width: 280px;
+    white-space: normal;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--ns-bg-elevated);
+    border: 1px solid var(--ns-border-strong);
+    color: var(--ns-text);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    line-height: 1.4;
+    box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--ns-crit);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--ns-crit) 60%, transparent);
+    animation: ns-pulse-ring 1.6s ease-out infinite;
+    flex: none;
+  }
+
+  .entry-in {
+    animation: ns-entry 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .kbd-focus-ring:focus-visible {
+    outline: 2px solid var(--ns-accent);
+    outline-offset: 2px;
+  }
+
+  /* Recharts tweaks */
+  .recharts-cartesian-grid line {
+    stroke: var(--ns-border);
+  }
+
+  .recharts-text {
+    fill: var(--ns-text-3);
+    font-size: 11px;
+  }
+
+  .recharts-legend-item-text {
+    color: var(--ns-text-2) !important;
+    font-size: 12px;
+  }
+
+  .recharts-surface:focus,
+  .recharts-wrapper:focus,
+  .recharts-sector:focus {
+    outline: none;
+  }
+}
+
+/* ── Classic theme extras (original NetSentinel) ────────────────────────────── */
+.scanline-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.05) 2px, rgba(0, 0, 0, 0.05) 4px);
+  mix-blend-mode: multiply;
+}
+
+.scanline-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.02'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  opacity: 0.4;
+}
+
+:root[data-theme='classic'] .card-title,
+:root[data-theme='classic'] .section-label {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ── Animations ─────────────────────────────────────────────────────────────── */
+@keyframes ns-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes ns-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--ns-crit) 60%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes ns-entry {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ns-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ns-glow {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes ns-slide-in-right {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes ns-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.spin {
+  animation: ns-spin 0.9s linear infinite;
+}
+
+.glow-pulse {
+  animation: ns-glow 1.6s ease-in-out infinite;
+}
+
+.drawer-in {
+  animation: ns-slide-in-right 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fade-in {
+  animation: ns-fade-in 150ms ease;
+}
+
+/* ── Reduced motion (OS setting or Settings → Appearance) ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .scanline-overlay::after {
+    display: none;
+  }
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduced-motion='true'] .scanline-overlay::after {
+  display: none;
+}

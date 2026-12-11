@@ -1,0 +1,71 @@
+digraph architecture {
+  graph [rankdir="TB", bgcolor="white", fontname="Arial", fontsize="13", fontcolor="#0F172A", pad="0.35", nodesep="0.5", ranksep="0.8", newrank="true", compound="true", splines="spline", labelloc="t", label=<<FONT POINT-SIZE="17"><B>NetSentinel Pro — Layered System Architecture</B></FONT><BR/> >];
+  node [fontname="Arial", fontsize="11", fontcolor="#0F172A", shape="box", style="rounded,filled", fillcolor="#EFF6FF", color="#3B82F6", penwidth="1.3", margin="0.16,0.08"];
+  edge [fontname="Arial", fontsize="9.5", fontcolor="#334155", color="#334155", penwidth="1.15", arrowsize="0.75"];
+  node [fontsize="11.5", width="2.1"];
+  operator [label="Security operator\n(web browser)", shape="box", style="filled", fillcolor="#F1F5F9", color="#64748B"];
+  cli [label="simulate_attack.py\n(original CLI tool)", shape="box", style="filled,dashed", fillcolor="#F1F5F9", color="#64748B"];
+  nic [label="Network interface\n(NIC + Npcap)", shape="box3d", style="filled", fillcolor="#F1F5F9", color="#64748B"];
+  subgraph cluster_presentation {
+    graph [label=<<B>1. Presentation layer</B> — React 19 + Vite (browser, http://127.0.0.1:5173)>, style="rounded,filled", fillcolor="#F5F9FF", color="#3B82F6", fontsize="13", fontname="Arial", margin="14"];
+  wsstore [label="WebSocket store\none connection,\nauto-reconnect", fillcolor="white"];
+  apiclient [label="REST client\nfetch /api/*", fillcolor="white"];
+  pages [label="9 dashboard pages\nOverview · Live Network · Threats\nDevices · Analytics · Simulation Lab\nReports · Settings", fillcolor="white"];
+  scene [label="3D network view\nReact Three Fiber", fillcolor="white"];
+  charts [label="Charts\nRecharts", fillcolor="white"];
+  { rank=same; wsstore; apiclient; pages; scene; charts; }
+  wsstore -> apiclient -> pages -> scene -> charts [style="invis"];
+  }
+  subgraph cluster_api {
+    graph [label=<<B>2. API layer</B> — FastAPI + Uvicorn (http://127.0.0.1:8000)>, style="rounded,filled", fillcolor="#F3FDFF", color="#0891B2", fontsize="13", fontname="Arial", margin="14"];
+  ws [label="WebSocket  /ws\nConnectionManager\n(sequenced JSON push)", fillcolor="#ECFEFF", color="#0891B2"];
+  rest [label="REST API  /api/*\nmonitoring · simulation · threats · devices\nanalytics · reports · settings (reads SQLite)", fillcolor="#ECFEFF", color="#0891B2"];
+  legacy [label="Legacy endpoints\n/health · /inject\n(loopback only)", fillcolor="#ECFEFF", color="#0891B2"];
+  { rank=same; ws; rest; legacy; }
+  ws -> rest -> legacy [style="invis"];
+  }
+  subgraph cluster_core {
+    graph [label=<<B>3. Core runtime</B> — state machine IDLE / LIVE / SIMULATION>, style="rounded,filled", fillcolor="#FAF8FF", color="#7C3AED", fontsize="13", fontname="Arial", margin="14"];
+  reports [label="Report service\nPDF (ReportLab) · CSV", fillcolor="#F5F3FF", color="#7C3AED"];
+  settings [label="Settings service\nthresholds · rules on/off", fillcolor="#F5F3FF", color="#7C3AED"];
+  sim [label="Simulation controller\n8 seeded scenarios", fillcolor="#F5F3FF", color="#7C3AED"];
+  capture [label="Capture controller\nScapy AsyncSniffer\n(metadata only)", fillcolor="#F5F3FF", color="#7C3AED"];
+  { rank=same; reports; settings; sim; capture; }
+  reports -> settings -> sim -> capture [style="invis"];
+  proc [label="Event processor\nasyncio queue of NetworkEvent objects", fillcolor="#F5F3FF", color="#7C3AED", width="3.6"];
+    subgraph cluster_pipeline {
+      graph [label=<<B>ModePipeline</B> — one per mode (LIVE and SIMULATION, never mixed)>, style="rounded,filled", fillcolor="#FEF2F2", color="#DC2626", fontsize="12", fontname="Arial", margin="14"];
+    alerts [label="Alert manager\nrisk score · severity\nde-dup · aggregation", fillcolor="white", color="#DC2626", penwidth="1.8"];
+    det [label="DetectionEngine\nmodules A–F\n15 rules", fillcolor="white", color="#DC2626", penwidth="1.8"];
+    topo [label="TopologyTracker\ndevices · links\ninferred roles", fillcolor="white"];
+    stats [label="TrafficStats\npackets/s · throughput\nprotocols · top talkers", fillcolor="white"];
+    { rank=same; alerts; det; topo; stats; }
+    alerts -> det [dir="back", color="#DC2626", penwidth="1.7"];
+    det -> topo -> stats [style="invis"];
+    }
+  }
+  subgraph cluster_data {
+    graph [label=<<B>4. Data layer</B>>, style="rounded,filled", fillcolor="#FFFDF5", color="#D97706", fontsize="13", fontname="Arial", margin="14"];
+  files [label="Reports folder\nbackend/data/reports/", shape="folder", fillcolor="#FFFBEB", color="#D97706"];
+  db [label="SQLite database (WAL)\nSQLAlchemy ORM · 9 tables", shape="cylinder", fillcolor="#FFFBEB", color="#D97706", width="3.0"];
+  { rank=same; files; db; }
+  files -> db [style="invis"];
+  }
+  { rank=same; operator; }
+  { rank=same; ws; rest; legacy; cli; }
+  { rank=same; reports; settings; sim; capture; nic; }
+  legacy -> cli [dir="back", style="dashed"];
+  capture -> nic [dir="back", color="#7C3AED", penwidth="1.7"];
+  operator -> pages [arrowhead="vee"];
+  apiclient -> rest [dir="both"];
+  wsstore -> ws [dir="back", color="#3B82F6", penwidth="1.7"];
+  legacy -> sim [style="dashed"];
+  rest -> settings [lhead="cluster_core"];
+  capture -> proc [color="#7C3AED", penwidth="1.7"];
+  sim -> proc [color="#7C3AED", penwidth="1.7"];
+  proc -> topo [lhead="cluster_pipeline", color="#7C3AED", penwidth="1.7"];
+  settings -> det [style="dashed", color="#64748B"];
+  ws -> alerts [dir="back", lhead="cluster_pipeline", color="#3B82F6", constraint="false", penwidth="1.7"];
+  topo -> db [ltail="cluster_pipeline", color="#D97706", penwidth="1.7"];
+  reports -> files [color="#D97706"];
+}

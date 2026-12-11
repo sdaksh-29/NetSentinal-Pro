@@ -1,0 +1,48 @@
+NetSentinel Pro - START HERE
+============================
+
+Advanced Real-Time Network Intrusion Detection, Threat Intelligence
+and 3D Network Visualization Platform.
+
+WHAT YOU NEED
+  - Windows 10 or 11 (64-bit)
+  - Python 3.12 (64-bit) from https://www.python.org/downloads/
+    During installation tick "Add python.exe to PATH".
+  - Internet is NOT needed to start the project: the Python packages and the
+    built dashboard are already inside this folder.
+  - Node.js is NOT needed (only for changing the frontend code).
+
+RUN THE PROJECT
+  1. Right-click the ZIP file -> Properties -> tick "Unblock" (if shown) -> OK.
+     Right-click the ZIP file -> "Extract All..." -> for example C:\Projects
+  2. Open the extracted NetSentinel-Pro folder and double-click RUN_PROJECT.bat
+     If "Windows protected your PC" appears: More info -> Run anyway.
+     The first start takes 1-3 minutes (it installs the bundled packages).
+     The dashboard opens in the browser at http://127.0.0.1:8000
+     Keep the "NetSentinel Pro - Backend" window open while you use it.
+  3. Demo (no administrator rights, no Npcap needed):
+     left menu -> Simulation Lab -> RUN DEMO SCENARIO (about 70 seconds).
+     Everything created there is clearly labelled SIMULATION.
+  4. Live monitoring of real traffic (optional):
+     install Npcap from https://npcap.com, then start the project again,
+     open Live Network, choose the Wi-Fi or Ethernet adapter, tick
+     "I am authorised to monitor this network" and click Start Monitoring.
+     Only monitor networks you are allowed to monitor.
+  5. Stop: double-click STOP_PROJECT.bat
+
+IMPORTANT
+  Do one complete rehearsal (steps 1-5) on the same laptop at least one day
+  before the presentation.
+
+DOCUMENTS
+  docs\NetSentinel_Pro_Project_Report.docx   Project report (Word) - fill in the [PLACEHOLDERS]
+  docs\NetSentinel_Pro_Project_Report.pdf    Project report (PDF)
+  docs\NetSentinel_Pro_Presentation.pptx     Presentation slides
+  VIVA_QUESTIONS.md                          Viva questions and answers
+  docs\DEMO_GUIDE.md                         Step-by-step demo of every detection module
+  INSTALLATION_GUIDE.md                      Full setup guide and troubleshooting
+  README.md                                  Project overview
+  (.md files open in any text editor, VS Code or a browser extension)
+
+PROBLEMS?
+  See INSTALLATION_GUIDE.md, section 7 "Troubleshooting".

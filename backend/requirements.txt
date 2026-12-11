@@ -1,0 +1,9 @@
+# NetSentinel Pro — backend runtime dependencies (Python 3.12, Windows/Linux/macOS)
+fastapi==0.163.1
+uvicorn[standard]==0.54.0
+pydantic==2.14.3
+SQLAlchemy==2.1.8
+scapy==2.8.0
+pandas==3.1.1
+reportlab==5.1.0
+httpx==0.28.1

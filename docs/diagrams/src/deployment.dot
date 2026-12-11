@@ -1,0 +1,38 @@
+digraph deploy {
+  graph [rankdir="TB", bgcolor="white", fontname="Arial", fontsize="13", fontcolor="#0F172A", pad="0.35", nodesep="0.7", ranksep="0.6", newrank="true", compound="true", labelloc="t", label=<<FONT POINT-SIZE="17"><B>Deployment Diagram — one Windows laptop, localhost only</B></FONT><BR/> >];
+  node [fontname="Arial", fontsize="11", fontcolor="#0F172A", shape="box", style="rounded,filled", fillcolor="#EFF6FF", color="#3B82F6", penwidth="1.3", margin="0.16,0.08"];
+  edge [fontname="Arial", fontsize="9.5", fontcolor="#334155", color="#334155", penwidth="1.15", arrowsize="0.75"];
+  subgraph cluster_laptop {
+    graph [label=<«device»  <B>Windows 10/11 laptop</B><BR/>all services bind to 127.0.0.1 — not reachable from the LAN>, style="rounded,filled", fillcolor="#F8FAFC", color="#334155", fontsize="12", fontname="Arial", margin="14", penwidth="1.6"];
+    subgraph cluster_browser {
+      graph [label=<«execution environment»<BR/><B>Web browser</B> (Chrome / Edge)>, style="rounded,filled", fillcolor="white", color="#3B82F6", fontsize="12", fontname="Arial", margin="14"];
+    ui [label="NetSentinel Pro dashboard\nReact 19 single-page app\n3D topology (WebGL)", shape="component", style="filled", fillcolor="white", color="#3B82F6"];
+    }
+    subgraph cluster_node {
+      graph [label=<«execution environment»<BR/><B>Node.js</B> — Vite dev server<BR/><FONT POINT-SIZE="9.5">(optional development mode)</FONT>>, style="rounded,dashed", fillcolor="white", color="#3B82F6", fontsize="12", fontname="Arial", margin="14"];
+    vite [label="Vite  127.0.0.1:5173\nproxies /api · /ws\n/health · /inject", shape="component", style="filled", fillcolor="white", color="#3B82F6"];
+    }
+    subgraph cluster_python {
+      graph [label=<«execution environment»<BR/><B>Python 3.12</B> — Uvicorn>, style="rounded,filled", fillcolor="white", color="#3B82F6", fontsize="12", fontname="Arial", margin="14", labelloc="b"];
+    api [label="FastAPI backend  127.0.0.1:8000\nREST /api/* · WebSocket /ws · detection\nserves the built dashboard (frontend/dist)", shape="component", style="filled", fillcolor="white", color="#3B82F6"];
+    sniffer [label="Scapy AsyncSniffer\nsniffer thread (store=False)", shape="component", style="filled", fillcolor="white", color="#3B82F6"];
+    { rank=same; api; sniffer; }
+    }
+  db [label="«artifact»\nbackend/data/netsentinel.db\nSQLite (WAL journal)", shape="cylinder", fillcolor="#FFFBEB", color="#D97706"];
+  rep [label="«artifact»\nbackend/data/reports/*.pdf", shape="folder", fillcolor="#FFFBEB", color="#D97706"];
+  npcap [label="«driver»\nNpcap (WinPcap-compatible)", shape="box3d", style="filled", fillcolor="#F5F3FF", color="#7C3AED"];
+  nic [label="«device»\nNetwork adapter\nWi-Fi / Ethernet", shape="box3d", style="filled", fillcolor="#F5F3FF", color="#7C3AED"];
+  { rank=same; ui; vite; }
+  { rank=same; db; rep; npcap; }
+  }
+  lan [label="Local network (LAN)\nrouter / gateway, other hosts", shape="box3d", style="filled", fillcolor="#F1F5F9", color="#64748B"];
+  ui -> vite [xlabel="dev mode", dir="both", style="dashed"];
+  vite -> api [label=" proxy", dir="both", style="dashed"];
+  ui -> api [label=" default: HTTP + WebSocket\n (loopback, port 8000)", dir="both", color="#3B82F6", fontcolor="#3B82F6", penwidth="1.6"];
+  api -> db [label=" SQLAlchemy", dir="both", color="#D97706", fontcolor="#D97706"];
+  api -> rep [color="#D97706"];
+  api -> sniffer [dir="back", style="dashed", label=" events"];
+  sniffer -> npcap [dir="back", color="#7C3AED", label=" frames\n (read-only)", fontcolor="#7C3AED"];
+  npcap -> nic [dir="back", color="#7C3AED"];
+  nic -> lan [dir="both", color="#64748B", label=" traffic", fontcolor="#64748B"];
+}

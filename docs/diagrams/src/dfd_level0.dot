@@ -1,0 +1,21 @@
+digraph dfd0 {
+  graph [rankdir="TB", bgcolor="white", fontname="Arial", fontsize="13", fontcolor="#0F172A", pad="0.35", nodesep="1.1", ranksep="1.0", newrank="true", compound="true", labelloc="t", label=<<FONT POINT-SIZE="17"><B>Data Flow Diagram — Level 0 (Context Diagram)</B></FONT><BR/> >];
+  node [fontname="Arial", fontsize="11", fontcolor="#0F172A", shape="box", style="rounded,filled", fillcolor="#EFF6FF", color="#3B82F6", penwidth="1.3", margin="0.16,0.08"];
+  edge [fontname="Arial", fontsize="9.5", fontcolor="#334155", color="#334155", penwidth="1.15", arrowsize="0.75"];
+  node [shape="plain", style="", fillcolor="white"];
+  system [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" STYLE="ROUNDED" BGCOLOR="#EFF6FF" COLOR="#3B82F6"><TR><TD BORDER="1" SIDES="B" COLOR="#3B82F6"><B>0</B></TD></TR><TR><TD WIDTH="200"><B>NetSentinel Pro</B><BR/>Network Intrusion Detection,<BR/>Threat Intelligence &amp;<BR/>3D Visualization System</TD></TR></TABLE>>];
+  network [label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="#F1F5F9" COLOR="#334155"><TR><TD><B>Monitored Network</B></TD></TR><TR><TD><FONT POINT-SIZE="9.5">(NIC + Npcap / libpcap)</FONT></TD></TR></TABLE>>];
+  cli [label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="#F1F5F9" COLOR="#334155"><TR><TD><B>simulate_attack.py</B></TD></TR><TR><TD><FONT POINT-SIZE="9.5">(original CLI, localhost)</FONT></TD></TR></TABLE>>];
+  operator [label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="#F1F5F9" COLOR="#334155"><TR><TD><B>Security Operator / Analyst</B></TD></TR></TABLE>>];
+  examiner [label=<<TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" BGCOLOR="#F1F5F9" COLOR="#334155"><TR><TD><B>Examiner / Viewer</B></TD></TR><TR><TD><FONT POINT-SIZE="9.5">(optional, view only)</FONT></TD></TR></TABLE>>];
+  network -> system [label=" packet headers\n (passive, read-only)"];
+  cli -> system [label=" synthetic events\n (POST /inject)", style="dashed"];
+  system -> operator [label=" dashboard, 3D topology,\n alerts & evidence, devices,\n analytics, PDF / CSV"];
+  operator -> system [label=" monitoring & scenario commands,\n alert status, notes,\n thresholds, report requests"];
+  system -> examiner [label=" dashboard views,\n PDF reports"];
+  examiner -> system [label=" view / filter\n requests"];
+  { rank=same; network; cli; }
+  { rank=same; operator; examiner; }
+  network -> cli [style="invis"];
+  operator -> examiner [style="invis"];
+}
